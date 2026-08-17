@@ -1,0 +1,40 @@
+name: CI
+
+# Когда запускать workflow
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Задача 1: базовая проверка Python-кода
+  python-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check that app imports without errors
+        run: python -c "import app"
+
+  # Задача 2: сборка Docker-образов через docker-compose
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: python-check   # запустится только после успешного python-check
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build images with docker-compose
+        run: docker compose build
